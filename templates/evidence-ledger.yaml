@@ -1,0 +1,12 @@
+evidence:
+  - evidence_id: ""
+    title: ""
+    source_type: ""
+    source_location: ""
+    redaction_status: ""
+    sensitivity: ""
+    knowledge_type: ""
+    evidence_strength: ""
+    linked_artifacts: []
+    review_status: ""
+    notes: ""

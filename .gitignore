@@ -1,0 +1,7 @@
+00_intake/raw/**
+**/raw/**
+*.env
+*.key
+*.pem
+*.p12
+.DS_Store
