@@ -2,7 +2,13 @@
 
 This repository is shared by the delivery team for one modernization project. It is both the delivery repository and the Atlas Legacy Knowledge Source Repository for redacted, reviewable, project-specific legacy system knowledge.
 
-The primary working unit is `modules/<CAP-ID>/`. Concrete module inputs, evidence, scan outputs, curated knowledge indexes, BRDs, reviews, approvals, and handoff artifacts are organized inside that module folder.
+The primary working unit is `modules/<CAP-ID>/`. Concrete module inputs, evidence, scan outputs, functional extraction outputs, curated merged results, BRDs, reviews, approvals, and handoff artifacts are organized inside that module folder.
+
+The core knowledge flow has three output families:
+
+1. `code-scan`: program-level legacy code evidence.
+2. `functional-extraction`: functional discovery from documents, RAG context, and SME notes.
+3. `merged-knowledge`: curated results that combine code scan and functional extraction outputs for Atlas Knowledge Base.
 
 ## 1. Register Incoming SME Input
 
@@ -28,11 +34,11 @@ Copy generated scan runs unchanged under `modules/<CAP-ID>/output/source-output/
 
 Use the source-output layer that matches the run:
 
-- `code-scan/<RUN-ID>/` for program analysis, flow analysis, data model output, screen/report analysis, and code traceability. This layer is closest to observed behavior.
-- `document-scan/<RUN-ID>/` for functional document scan output, RAG notes, SME-derived current-state discovery, behavior claim ledgers, function catalogs, validation catalogs, calculation catalogs, interface registers, traceability matrices, and open gaps. This layer is closest to business context and current-state functional discovery.
-- `merged-knowledge/<RUN-ID>/` for curated indexes that Atlas Knowledge Base can sync into an old-system LLM wiki and knowledge graph. This layer should point back to source evidence and should not replace the source scan output.
+- `code-scan/<RUN-ID>/` for program-level analysis, flow analysis, data model output, screen/report analysis, and code traceability. This layer is closest to observed behavior.
+- `functional-extraction/<RUN-ID>/` for functional extraction output, RAG notes, SME-derived current-state discovery, behavior claim ledgers, function catalogs, validation catalogs, calculation catalogs, interface registers, traceability matrices, and open gaps. This layer is closest to business context and current-state functional discovery.
+- `merged-knowledge/<RUN-ID>/` for curated indexes that combine code scan and functional extraction outputs. Atlas Knowledge Base can sync this layer into an old-system LLM wiki and knowledge graph.
 
-Do not split, rename, summarize, or reorganize generated source output during import unless explicitly requested by the delivery lead or unless the artifact is a deliberately curated `merged-knowledge` run.
+Do not split, rename, summarize, or reorganize generated run internals during import unless explicitly requested by the delivery lead or unless the artifact is a deliberately curated `merged-knowledge` run. The three output-family folders are routing layers; generated run contents should preserve the generator-native layout when practical.
 
 Each scan run should include `manifest.yaml` with:
 
@@ -51,8 +57,8 @@ Each scan run should include `manifest.yaml` with:
 Example:
 
 ```yaml
-run_id: DOCSCAN-20260702-REPORT-LOST-001
-source_type: document_scan
+run_id: FUNCEXT-20260702-REPORT-LOST-001
+source_type: functional_extraction
 module_id: CAP-CARD-REPORT-LOST-001
 capability_slug: report-lost-replacement
 generated_by_skill: legacy-current-state-discovery
@@ -105,7 +111,7 @@ Before marking a run ready for sync:
 - Confirm the run is redacted, approved-for-agent, or approved-for-knowledge-base.
 - Confirm `raw/` paths are not referenced as syncable outputs.
 - Confirm `manifest.yaml` has `knowledge_base_sync.include` and `knowledge_base_sync.status`.
-- Prefer syncing curated `merged-knowledge` indexes when available, while preserving links back to `code-scan`, `document-scan`, evidence, review, BRD, and approval artifacts.
+- Prefer syncing curated `merged-knowledge` indexes when available, while preserving links back to `code-scan`, `functional-extraction`, evidence, review, BRD, and approval artifacts.
 - Treat unknown sensitivity as blocked.
 
 ## 10. Optional Local Approval Artifacts

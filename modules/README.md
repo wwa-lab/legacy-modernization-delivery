@@ -4,6 +4,8 @@ All concrete project knowledge and delivery work belongs under `modules/<CAP-ID>
 
 Use one module folder per business capability or delivery module. Do not organize work by contributor, SME, meeting, or artifact type across the whole repository.
 
+A module can start with only program-level code scan results. Add functional extraction, merged knowledge, BRD, review, signoff, and handoff folders only when those artifacts exist.
+
 ## Standard Layout
 
 ```text
@@ -27,12 +29,13 @@ modules/<CAP-ID>/
       code-scan/
         <RUN-ID>/
           manifest.yaml
+          programs/
           program-analysis/
           flow-analysis/
           data-model/
           screen-report/
           traceability/
-      document-scan/
+      functional-extraction/
         <RUN-ID>/
           manifest.yaml
           current-state-discovery/
@@ -77,7 +80,7 @@ modules/<CAP-ID>/
 - `modules/<CAP-ID>/output/reviews/` is only for optional review package exports or final review artifacts required by the delivery process.
 - Source-generated output must be copied unchanged into the matching `modules/<CAP-ID>/output/source-output/` layer.
 - Code scan output belongs under `modules/<CAP-ID>/output/source-output/code-scan/<RUN-ID>/`.
-- Document scan output belongs under `modules/<CAP-ID>/output/source-output/document-scan/<RUN-ID>/`.
+- Functional extraction output belongs under `modules/<CAP-ID>/output/source-output/functional-extraction/<RUN-ID>/`.
 - Curated Atlas knowledge indexes belong under `modules/<CAP-ID>/output/source-output/merged-knowledge/<RUN-ID>/`.
 - Each scan run should include `manifest.yaml`.
 - Top-level `00_intake/` is only a temporary landing area for unassigned materials.
@@ -88,17 +91,17 @@ modules/<CAP-ID>/
 
 The source-output directory has three layers:
 
-- `code-scan` stores code evidence, including program analysis, flow analysis, data model output, screen/report analysis, and traceability. It is closest to observed behavior.
-- `document-scan` stores functional document scan output and current-state functional discovery from redacted documents, RAG notes, and SME input. It is closest to business context.
-- `merged-knowledge` stores curated indexes for Atlas Knowledge Base, LLM wiki, and knowledge graph extraction. It should reference source evidence from code scans, document scans, evidence ledgers, review records, BRDs, gaps, and approvals instead of replacing those sources.
+- `code-scan` stores program-level code evidence, including program analysis, flow analysis, data model output, screen/report analysis, and traceability. It is closest to observed behavior.
+- `functional-extraction` stores current-state functional discovery from redacted documents, RAG notes, and SME input. It is closest to business context.
+- `merged-knowledge` stores curated indexes that combine code scan and functional extraction results for Atlas Knowledge Base, LLM wiki, and knowledge graph extraction. It should reference source evidence instead of replacing those sources.
 
-Atlas Knowledge Base sync should include only redacted, approved-for-agent, or approved-for-knowledge-base Markdown, YAML, and CSV artifacts. `raw/` directories must never be synced.
+Atlas Knowledge Base sync should include only redacted, approved-for-agent, or approved-for-knowledge-base Markdown, YAML, and CSV artifacts from `code-scan`, `functional-extraction`, and `merged-knowledge`. `raw/` directories must never be synced.
 
 ## Manifest Example
 
 ```yaml
-run_id: DOCSCAN-20260702-REPORT-LOST-001
-source_type: document_scan
+run_id: FUNCEXT-20260702-REPORT-LOST-001
+source_type: functional_extraction
 module_id: CAP-CARD-REPORT-LOST-001
 capability_slug: report-lost-replacement
 generated_by_skill: legacy-current-state-discovery
@@ -132,9 +135,10 @@ When creating a module:
 4. Copy `templates/evidence-ledger.yaml` to `modules/<CAP-ID>/evidence/evidence-ledger.yaml`.
 5. Copy source-generated scan runs unchanged into the matching `modules/<CAP-ID>/output/source-output/` layer.
 6. Add or verify each run's `manifest.yaml`.
-7. Create `merged-knowledge/<RUN-ID>/` only when curated Atlas KB indexes are needed.
-8. Copy review templates into `modules/<CAP-ID>/reviews/` when comments must be captured in files.
-9. Open a GitHub PR for SME review and approval.
-10. Copy BRD, approval, review export, and handoff templates into `modules/<CAP-ID>/output/` only when local artifacts are required beyond the PR record.
+7. Create `functional-extraction/<RUN-ID>/` when functional extraction output exists.
+8. Create `merged-knowledge/<RUN-ID>/` only when curated Atlas KB indexes are needed.
+9. Copy review templates into `modules/<CAP-ID>/reviews/` when comments must be captured in files.
+10. Open a GitHub PR for SME review and approval.
+11. Copy BRD, approval, review export, and handoff templates into `modules/<CAP-ID>/output/` only when local artifacts are required beyond the PR record.
 
 Do not renumber reviewed IDs.

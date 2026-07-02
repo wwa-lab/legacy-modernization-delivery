@@ -2,7 +2,7 @@
 
 This is one shared project repository for one client, system, or modernization project. It is the Atlas Legacy Knowledge Source Repository for Legacy Modernization and IBM i modernization delivery work.
 
-The repository manages concrete project knowledge artifacts from SME input through redaction, legacy system discovery, source-generated scan outputs, GitHub PR review, BRD approval, and handoff package preparation. It is also the approved source that a future Atlas Knowledge Base can sync from to build an old-system LLM wiki and knowledge graph.
+The repository manages concrete project knowledge artifacts from SME input through redaction, legacy system discovery, source-generated scan outputs, GitHub PR review, BRD approval, and handoff package preparation. It is also the approved source that Atlas Knowledge Base can sync from to build an old-system LLM wiki and knowledge graph.
 
 This is not the skill or template factory repository. `legacy-spec-factory` manages reusable skills, templates, scripts, and generation logic. `legacy-modernization-delivery` manages project-specific delivery documents, structured discovery outputs, traceability ledgers, review records, approvals, curated knowledge indexes, and immutable BRD snapshots.
 
@@ -18,17 +18,25 @@ SMEs do not need to use Git directly unless the team chooses to use GitHub PR re
 
 ## Delivery And Knowledge Workflow
 
+The knowledge workflow is intentionally simple:
+
+1. Put code scan results into the module as program-level evidence.
+2. Put functional extraction results into the same module when document, RAG, or SME-note discovery is available.
+3. Create a merged result that combines code scan and functional extraction outputs into curated Atlas knowledge indexes.
+4. Let Atlas Knowledge Base sync from those three output types to build the LLM wiki and knowledge graph.
+
+The delivery workflow still applies around that core:
+
 1. Register incoming SME input in `00_intake/intake-register.md` while it is unassigned or being routed.
 2. Store raw input only in gitignored `raw/` directories.
 3. Redact sensitive material before it enters agent workflows or version control.
 4. Place all module-specific inputs under `modules/<CAP-ID>/input/`.
 5. Register module-specific evidence under `modules/<CAP-ID>/evidence/evidence-ledger.yaml`.
-6. Copy generated scan output unchanged under the relevant `modules/<CAP-ID>/output/source-output/` run folder.
-7. Curate merged knowledge indexes when code-scan and document-scan outputs need to feed Atlas Knowledge Base.
-8. Prepare drafts, BRDs, review artifacts, signoff records, handoff packages, and exports in the module folder.
-9. Open a GitHub PR for SME review and approval.
-10. Merge the approved PR to `main` as the approved repository snapshot.
-11. Put only genuinely cross-module items in `shared/`.
+6. Copy generated outputs unchanged under the relevant `modules/<CAP-ID>/output/source-output/` run folder.
+7. Prepare drafts, BRDs, review artifacts, signoff records, handoff packages, and exports only when the module reaches those delivery stages.
+8. Open a GitHub PR for SME review and approval.
+9. Merge the approved PR to `main` as the approved repository snapshot.
+10. Put only genuinely cross-module items in `shared/`.
 
 ## Standard Module Structure
 
@@ -55,12 +63,13 @@ modules/<CAP-ID>/
       code-scan/
         <RUN-ID>/
           manifest.yaml
+          programs/
           program-analysis/
           flow-analysis/
           data-model/
           screen-report/
           traceability/
-      document-scan/
+      functional-extraction/
         <RUN-ID>/
           manifest.yaml
           current-state-discovery/
@@ -95,6 +104,8 @@ modules/<CAP-ID>/
     exports/
 ```
 
+A module may start as code-scan-only. Do not create empty `functional-extraction`, `merged-knowledge`, BRD, review, signoff, or handoff folders just to match the recommended structure. Add those folders only when the corresponding artifact exists or the delivery workflow reaches that stage.
+
 ## Shared Folder
 
 Use `shared/` only for cross-module artifacts:
@@ -110,23 +121,23 @@ Top-level `00_intake/` is only a temporary landing area for unassigned materials
 
 ## Source Output Import Convention
 
-A source-generated output may be a code scan, a document scan, or a curated merged-knowledge run. Each run should contain a `manifest.yaml` and should be copied into the matching run folder under `modules/<CAP-ID>/output/source-output/`.
+A source-generated output may be a code scan, a functional extraction run, or a curated merged-knowledge run. Each run should contain a `manifest.yaml` and should be copied into the matching run folder under `modules/<CAP-ID>/output/source-output/`.
 
 The default rule is simple: copy each generated run folder unchanged into the module output area.
 
 ```text
 code-scan/<RUN-ID>/ -> modules/<CAP-ID>/output/source-output/code-scan/<RUN-ID>/
-document-scan/<RUN-ID>/ -> modules/<CAP-ID>/output/source-output/document-scan/<RUN-ID>/
+functional-extraction/<RUN-ID>/ -> modules/<CAP-ID>/output/source-output/functional-extraction/<RUN-ID>/
 merged-knowledge/<RUN-ID>/ -> modules/<CAP-ID>/output/source-output/merged-knowledge/<RUN-ID>/
 ```
 
 The three source-output layers serve different purposes:
 
-- `code-scan` stores code evidence, such as program analysis, flow analysis, data model output, screen/report analysis, and code traceability. It is closest to observed behavior.
-- `document-scan` stores functional document scan output, RAG notes, and SME-derived current-state discovery, such as `functional-discovery-report`, `behavior-claim-ledger`, `function-catalog`, `validation-catalog`, and `traceability-matrix`. It is closest to business context and current-state functional discovery.
-- `merged-knowledge` stores curated indexes for Atlas Knowledge Base, the old-system LLM wiki, and knowledge graph extraction. It does not replace source evidence; it crosswalks and indexes evidence from code scans, document scans, SME review, gaps, BRDs, and approvals.
+- `code-scan` stores program-level code evidence, such as program analysis, flow analysis, data model output, screen/report analysis, and code traceability. It is closest to observed behavior.
+- `functional-extraction` stores functional extraction output from documents, RAG notes, and SME-derived current-state discovery, such as `functional-discovery-report`, `behavior-claim-ledger`, `function-catalog`, `validation-catalog`, and `traceability-matrix`. It is closest to business context and current-state functional discovery.
+- `merged-knowledge` stores curated indexes that combine code scan and functional extraction results for Atlas Knowledge Base, the old-system LLM wiki, and knowledge graph extraction. It does not replace source evidence.
 
-Do not split, rename, summarize, or reorganize the generated source output during import unless the delivery lead explicitly asks for a curated artifact.
+Do not split, rename, summarize, or reorganize generated run internals during import unless the delivery lead explicitly asks for a curated artifact. The `code-scan`, `functional-extraction`, and `merged-knowledge` folders are routing layers; run contents should preserve the generator-native layout when practical.
 
 Each package import should also initialize or update:
 
@@ -165,8 +176,8 @@ Required manifest fields:
 Example:
 
 ```yaml
-run_id: DOCSCAN-20260702-REPORT-LOST-001
-source_type: document_scan
+run_id: FUNCEXT-20260702-REPORT-LOST-001
+source_type: functional_extraction
 module_id: CAP-CARD-REPORT-LOST-001
 capability_slug: report-lost-replacement
 generated_by_skill: legacy-current-state-discovery
@@ -190,10 +201,11 @@ Atlas Knowledge Base syncs from tracked, approved project knowledge artifacts on
 
 - By default, sync only `redacted`, `approved-for-agent`, or `approved-for-knowledge-base` content.
 - Never sync `raw/` directories.
-- Require a `manifest.yaml` for every code-scan, document-scan, and merged-knowledge run.
+- Require a `manifest.yaml` for every code-scan, functional-extraction, and merged-knowledge run.
 - Treat `knowledge_base_sync.include: true` as an explicit include signal, not as a sensitivity override.
 - Use `knowledge_base_sync.status` to distinguish `ready`, `ready_with_warnings`, `blocked`, `superseded`, or `retired` runs.
 - Atlas KB may extract relationships among functions, behavior claims, programs, files, tables, interfaces, gaps, and evidence from Markdown, YAML, and CSV files for LLM wiki and knowledge graph construction.
+- Atlas KB should treat `code-scan`, `functional-extraction`, and `merged-knowledge` as the three primary syncable output families.
 - Curated `merged-knowledge` indexes should point back to source evidence instead of copying unneeded detail.
 
 ## Evidence Boundary
