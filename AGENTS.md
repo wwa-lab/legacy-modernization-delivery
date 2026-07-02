@@ -26,6 +26,8 @@ This repository manages delivery documentation and BRD version control for one L
 - Top-level `01_evidence/` should not be used for normal module work.
 - `shared/` is only for cross-module glossary, cross-module decisions, cross-module TBDs, and shared evidence references.
 - When creating a new module, copy templates into `modules/<CAP-ID>/` and preserve stable IDs.
+- Source repo generated output should be copied unchanged into `modules/<CAP-ID>/output/source-output/`.
+- Do not split, rename, summarize, or reorganize source output during import unless explicitly requested.
 
 ## Traceability
 
@@ -33,7 +35,8 @@ This repository manages delivery documentation and BRD version control for one L
 - Every BRD requirement must link to evidence, SME approval, or a TBD.
 - BRD, review sessions, evidence, business rules, TBDs, and comments must support stable IDs and traceability.
 - Reviewed IDs must not be renumbered. If an item changes meaning, create a new ID and mark the old item `superseded` or `retired`.
-- Every SME comment must have a comment resolution log entry in the relevant module review folder under `modules/<CAP-ID>/reviews/`.
+- GitHub PR review is the primary control surface for SME comments, requested changes, approvals, and merge to `main`.
+- If comments are captured only in GitHub PR, do not duplicate them into repo files unless explicitly requested.
 
 ## Knowledge Separation
 
@@ -55,4 +58,4 @@ Do not collapse observations into decisions, or decisions into business rules, w
 
 ## SME Workflow
 
-SMEs do not need to use Git directly. Record SME input, review comments, approvals, and comment disposition in the appropriate module folder so internal version control remains complete and auditable.
+SMEs do not need to use Git directly unless the team chooses to use GitHub PR review with SME reviewers. When review happens in GitHub, the PR discussion, requested changes, approval, and merge history are the review record.
